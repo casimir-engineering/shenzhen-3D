@@ -15,6 +15,17 @@ export type Route = {
   method:
     "lan" | "p2p_wifi" | "bluetooth" | "internet" | "relay" | string | null;
   label: string | null;
+  /** the methods connected now, the session's first, then its lanes' (ADR 0027); absent from older helpers */
+  carried?: string[];
+  /** an Internet or relay route in `carried` through this side's VPN (`ours`) or the other side's (`theirs`) */
+  vpn?: { ours: boolean; theirs: boolean } | null;
+  /** the methods that moved file bytes in the last moments: the only icons drawn in their colours; absent while idle */
+  moving?: string[];
+  /** what moves now in words ("Sending over Bluetooth"), the icons' tooltip while `moving` has any */
+  moving_label?: string | null;
+  /** every route a link is up on now, in the route order, carrying (file data or acknowledgements in the last 2 s) or
+   * idle; drawn instead of `carried` and `moving` when present; absent from older helpers */
+  live_routes?: { method: string; state: "carrying" | "idle" | string }[];
 };
 /** How a person nearby was found right now (client capability nearby.found): each method that sees them, in the
  * order lan, p2p_wifi, bluetooth, and the words for them ("Local network and Bluetooth"). */
@@ -330,6 +341,8 @@ export type DeviceRow = {
   detail: string;
   this_computer: boolean;
   state: string;
+  /** how another computer is connected now; kind none on this computer's row (PROTOCOL.md § Devices) */
+  route?: Route;
   accessibility_label: string;
   rename: {
     label: string;
@@ -454,6 +467,8 @@ export type NotificationSettings = {
   action: Action | null;
   /** Android hosts with background.reachable: Stay reachable in the background. */
   background?: (NotificationSwitch & { note: string }) | null;
+  /** Android phones: Use mobile data (beside Wi-Fi too; off, never over mobile data). */
+  mobile_data?: (NotificationSwitch & { note: string }) | null;
 };
 export type JoinData = {
   state: string;
